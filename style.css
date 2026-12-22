@@ -1,8 +1,8 @@
-/* Bricolage Grotesque, SIL Open Font License (fonts/LICENSE.txt) */
+/* Jost, SIL Open Font License (fonts/LICENSE.txt) */
 @font-face {
-  font-family: "Bricolage Grotesque";
-  src: url("fonts/bricolage-grotesque.woff2") format("woff2");
-  font-weight: 200 800;
+  font-family: "Jost";
+  src: url("fonts/jost.woff2") format("woff2");
+  font-weight: 100 900;
   font-display: swap;
 }
 
@@ -21,7 +21,7 @@ body {
   padding: 1.5rem;
   background: var(--bg);
   color: var(--text);
-  font: 1.1875rem/1.6 "Bricolage Grotesque", system-ui, sans-serif;
+  font: 1.25rem/1.6 "Jost", system-ui, sans-serif;
 }
 
 a { color: var(--text); text-underline-offset: 0.2em; }
@@ -31,10 +31,10 @@ nav ul, .links { margin: 0; padding: 0; list-style: none; }
 nav ul { display: flex; flex-wrap: wrap; gap: 0.25rem 1.5rem; }
 nav a { display: inline-block; padding: 0.4rem 0; text-decoration: none; }
 nav a:hover { text-decoration: underline; }
-nav a[aria-current] { font-weight: 700; text-decoration: underline; text-decoration-thickness: 2px; }
+nav a[aria-current] { text-decoration: underline; text-decoration-thickness: 1px; }
 
 main { padding-top: 3.5rem; }
-h1 { margin: 0 0 0.75rem; font-size: 3.25rem; font-weight: 750; line-height: 1.1; }
+h1 { margin: 0 0 0.75rem; font-size: 3.25rem; font-weight: 300; line-height: 1.1; }
 
 .links { margin-top: 2.5rem; border-top: 1px solid var(--line); }
 .links li {
@@ -45,4 +45,3 @@ h1 { margin: 0 0 0.75rem; font-size: 3.25rem; font-weight: 750; line-height: 1.1
   padding: 0.9rem 0;
   border-bottom: 1px solid var(--line);
 }
-.links a { font-weight: 600; }
