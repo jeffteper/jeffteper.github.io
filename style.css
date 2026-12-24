@@ -36,6 +36,9 @@ nav a[aria-current] { text-decoration: underline; text-decoration-thickness: 1px
 main { padding-top: 3.5rem; }
 h1 { margin: 0 0 0.75rem; font-size: 3.25rem; font-weight: 300; line-height: 1.1; }
 
+.project h3 { font-size: 1.15rem; font-weight: 400; }
+.project p { font-size: 1rem; font-weight: 300; }
+
 .links { margin-top: 2.5rem; border-top: 1px solid var(--line); }
 .links li {
   display: flex;
