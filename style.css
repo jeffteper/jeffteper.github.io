@@ -7,10 +7,10 @@
 }
 
 :root {
-  color-scheme: dark;
-  --bg: #000000;
-  --text: #ffffff;
-  --line: #4d4d4d;
+  color-scheme: light;
+  --bg: #ffffff;
+  --text: #333333;
+  --line: #c9c9c9;
 }
 
 * { box-sizing: border-box; }
