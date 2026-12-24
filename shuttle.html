@@ -1,0 +1,692 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8"><meta name="MSRAI_Label_c3feb43e-95d4-42a1-ae97-85d136991a95_AI_Disclosure" content="Made with AI">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="description" content="Interactive simulator of the 1977 Space Shuttle Orbiter landing pilot-induced oscillation (ALT Free Flight 5).">
+<link rel="stylesheet" href="../style.css?v=3">
+<title>Orbiter Landing PIO Simulator | Jeff Teper</title>
+<style>
+:root{--bg:#000000;--panel:#0d0d0d;--panel2:#1a1a1a;--line:#4d4d4d;--ink:#ffffff;--muted:#a6a6a6;--acc:#ffffff;--series:#F08A5D;--red:#E5533D;--amber:#F2B33D;--green:#4CC38A;--cyan:#5EC8F2;--violet:#B392F0;--mono:ui-monospace,"Cascadia Code",Consolas,monospace;}
+*{box-sizing:border-box}
+body{max-width:1560px;padding:1.5rem;font:14px/1.45 "Jost",system-ui,sans-serif}
+header nav{font-size:1.25rem}
+.intro{margin-bottom:24px}
+.intro .credit{margin:0 0 8px;font-size:15px}
+.lede a,.credit a{color:var(--ink)}
+.card h2 em{color:var(--ink)}
+.find div{border-block-start-color:var(--line)}
+.eyebrow{color:var(--muted);font-size:12px;letter-spacing:.14em;text-transform:uppercase;font-weight:600}
+h1{margin:0 0 0.75rem;font-size:2.75rem;font-weight:300;line-height:1.1}
+.lede{color:var(--muted);max-width:1100px;margin:0}
+.lede b{color:var(--ink)}
+main{padding:3.5rem 0 30px;max-width:none;margin:0}
+.grid{display:grid;gap:14px}
+.top{grid-template-columns:minmax(0,1fr) 360px}
+.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.two{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}
+@media (max-width:1100px){.top,.three,.two{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px;min-width:0}
+.card h2{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:0 0 8px;font-weight:600;display:flex;justify-content:space-between;gap:8px}
+.card h2 em{font-style:normal;color:var(--acc);text-transform:none;letter-spacing:0}
+canvas{display:block;width:100%;border-radius:6px}
+#scene{height:340px}
+#strips{height:330px}
+#bode,#map{height:300px}
+#cir{height:300px}
+#ch{height:250px}
+#map{cursor:crosshair}
+.scn{display:flex;flex-wrap:wrap;gap:8px;margin-block-end:10px}
+button{font:inherit;font-size:13px;color:var(--ink);background:var(--panel2);border:1px solid var(--line);border-radius:7px;padding:7px 11px;cursor:pointer}
+button:hover{border-color:var(--acc)}
+button.active{background:var(--acc);border-color:var(--acc);color:#000000;font-weight:600}
+button.primary{background:var(--acc);color:#000000;font-weight:700;border-color:var(--acc);min-width:96px}
+.note{background:var(--panel2);border-inline-start:3px solid var(--acc);padding:9px 12px;border-radius:6px;color:#e6e6e6;font-size:13px}
+.note b{color:var(--ink)}
+.ctl label{display:block;font-size:12px;color:var(--muted);margin:9px 0 2px}
+.ctl label span{float:inline-end;color:var(--ink);font-family:var(--mono);font-size:11.5px}
+.ctl input[type=range]{width:100%;accent-color:var(--acc)}
+.ctl select{width:100%;background:var(--panel2);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:6px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.row > *{flex:1}
+.chk{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--ink);margin-block-start:10px}
+.mods{font-size:12px;color:var(--muted);margin-block-start:4px;min-height:18px}
+.hud{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:6px;margin-block-start:8px}
+@media (max-width:1100px){.hud{grid-template-columns:repeat(3,1fr)}}
+.hud div{background:var(--panel2);border-radius:6px;padding:5px 7px}
+.hud span{display:block;font-size:10.5px;color:var(--muted)}
+.hud b{font-family:var(--mono);font-size:13px;font-weight:600}
+.hud .sat{background:rgba(229,83,61,.35)}
+.status{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-block-start:8px}
+.pio{padding:8px 10px;border-radius:6px;background:var(--panel2);font-weight:600;font-size:13px;color:var(--muted)}
+.pio.warn{background:rgba(242,179,61,.18);color:var(--amber)}
+.pio.on{animation:pulse 1s infinite;color:#fff}
+.pio.on.attitude{background:rgba(229,83,61,.55)}
+.pio.on.path{background:rgba(242,179,61,.45)}
+@keyframes pulse{50%{filter:brightness(1.35)}}
+#rldf{font-size:12px;color:var(--muted);padding:8px 10px;background:var(--panel2);border-radius:6px}
+#rldf b{color:var(--red)}
+#verdict{margin-block-start:8px;font-size:13px;padding:8px 10px;border-radius:6px;background:#0d0d0d;border:1px dashed var(--line)}
+.good{color:var(--green)}.warn{color:var(--amber)}.bad{color:var(--red)}.muted{color:var(--muted)}
+.eq{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-block-start:8px}
+.eq div{background:var(--panel2);border-radius:6px;padding:6px 8px;font-size:12px}
+.eq div.wide{grid-column:1/-1}
+.eq span{display:block;color:var(--muted);font-size:11px}
+.eq b{font-family:var(--mono);font-weight:600;font-size:12px}
+.cap{font-size:12px;color:var(--muted);margin:8px 0 0}
+.cap b{color:var(--ink)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:11.5px;color:var(--muted);margin-block-start:6px}
+.legend i{display:inline-block;width:12px;height:10px;border-radius:2px;margin-inline-end:5px;vertical-align:-1px}
+.find{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+@media (max-width:1100px){.find{grid-template-columns:1fr 1fr}}
+.find div{background:var(--panel2);border-radius:8px;padding:10px 12px;border-block-start:3px solid var(--acc)}
+.find h3{margin:0 0 4px;font-size:14px}
+.find p{margin:0;font-size:12.5px;color:#d9d9d9}
+.big{font-size:30px;font-weight:300;color:var(--ink);display:block}
+svg text{font-family:"Jost",system-ui,sans-serif}
+footer{color:var(--muted);font-size:12px;padding:6px 0 28px;border-top:1px solid var(--line)}
+footer b{color:var(--ink)}
+.kbd{font-family:var(--mono);background:var(--panel2);padding:1px 5px;border-radius:4px}
+</style>
+</head>
+<body>
+<header>
+  <nav aria-label="Main">
+    <ul>
+      <li><a href="../">Home</a></li>
+      <li><a href="../about.html">About</a></li>
+      <li><a href="../projects.html" aria-current="page">Projects</a></li>
+    </ul>
+  </nav>
+</header>
+<main>
+<div class="intro">
+<div class="eyebrow">Interactive engineering model · NASA CR-163108 (STI TR-1137-1, 1981)</div>
+<h1>Orbiter Landing PIO Simulator — ALT Free Flight 5</h1>
+  <p class="credit">Based on a paper published by my father, Gary Teper, et al.: <a href="https://arc.aiaa.org/doi/abs/10.2514/6.1982-1607" target="_blank" rel="noopener">Analyses of Shuttle Orbiter approach and landing</a> (AIAA Guidance, Navigation, and Control Conference, 1982)</p>
+<p class="lede">On 26 Oct 1977, Enterprise entered a pitch pilot-induced oscillation in the final seconds before touchdown, with an attitude mode near <b>3.4 rad/s</b> and a path mode near <b>1.9 rad/s</b>. This model reproduces the mechanism the report identified: a <b>sluggish, delay-dominated attitude response</b> (τ<sub>e</sub> 0.264 s vs 0.093 s for the YF-12) combined with a <b>pilot station aft of the center of instantaneous rotation</b>, which together leave a tiny stable gain window once the pilot tightens up in the flare.</p>
+</div>
+<div class="scn" role="group" aria-label="Guided experiments">
+<button data-scn="ff5">1 · Replay FF5</button>
+<button data-scn="yf12">2 · Same pilot, YF-12-like vehicle</button>
+<button data-scn="c3">3 · Fix timing only (Config 3)</button>
+<button data-scn="both">4 · Fix timing + pilot location</button>
+<button data-scn="rate">5 · The rate-limit cliff</button>
+</div>
+<div class="note" id="scnNote"></div>
+<div class="grid top" style="margin-top:14px">
+<section class="card">
+<h2>Approach &amp; flare — side view <em id="pio-label"></em></h2>
+<canvas id="scene" aria-label="Animated side view of the Orbiter in the landing flare"></canvas>
+<div class="hud" id="hud"></div>
+<div class="status"><div class="pio" id="pio">No sustained oscillation</div><div id="rldf"></div></div>
+<div id="verdict"></div>
+</section>
+<aside class="card ctl">
+<h2>Controls</h2>
+<div class="row"><button class="primary" id="run">▶ Run</button><button id="reset">Reset</button></div>
+<div class="row" style="margin-top:8px"><button id="pin" title="Keep this run as a dashed reference">Pin run as reference</button><button id="unpin">Clear</button></div>
+<label for="cfg">Flight-control configuration</label>
+<select id="cfg"></select>
+<div class="mods" id="mods"></div>
+<label for="tauCmd">DFCS command-path delay <span id="tauCmdV"></span></label>
+<input type="range" id="tauCmd" min="0" max="0.6" step="0.005">
+<label for="lx">Pilot station, ft forward of c.g. (CIR ≈ 82 ft) <span id="lxV"></span></label>
+<input type="range" id="lx" min="0" max="120" step="0.5">
+<label for="rl">Elevon rate limit</label>
+<select id="rl"><option value="inf">None (linear actuator)</option><option value="40">40 °/s</option><option value="30">30 °/s</option><option value="26">26 °/s</option><option value="20">20 °/s</option><option value="15">15 °/s</option></select>
+<label for="wc">Pilot attitude crossover ω<sub>c</sub> <span id="wcV"></span></label>
+<input type="range" id="wc" min="1.5" max="6" step="0.05">
+<label for="kh">Pilot path gain K<sub>ph</sub> <span id="khV"></span></label>
+<input type="range" id="kh" min="-30" max="6" step="0.5">
+<div class="chk"><input type="checkbox" id="tight"><label for="tight" style="margin:0;color:var(--ink)">Pilot tightens up in the flare (70 → 40 ft)</label></div>
+<label for="tp">Tightening amount <span id="tpV"></span></label>
+<input type="range" id="tp" min="0" max="12" step="1">
+<label for="task">Task</label>
+<select id="task"><option value="flare">Flare to touchdown (80 ft, 8.7 → 2.5 ft/s)</option><option value="step">10-ft altitude correction</option><option value="hold">Hold altitude in turbulence</option></select>
+<label for="h0">Start offset from desired path <span id="h0V"></span></label>
+<input type="range" id="h0" min="-10" max="10" step="1">
+<label for="gust">Vertical gust intensity σ<sub>w</sub> <span id="gustV"></span></label>
+<input type="range" id="gust" min="0" max="5" step="0.1">
+<label for="rem">Pilot remnant (noise) <span id="remV"></span></label>
+<input type="range" id="rem" min="0" max="1.5" step="0.05">
+<div class="row" style="margin-top:6px">
+<div><label for="speed">Playback</label><select id="speed"><option value="0.25">0.25×</option><option value="0.5">0.5×</option><option value="1" selected>1× real time</option><option value="2">2×</option></select></div>
+<div><label for="pitchx">Pitch display</label><select id="pitchx"><option value="1">×1</option><option value="3" selected>×3</option><option value="6">×6</option></select></div>
+</div>
+</aside>
+</div>
+<section class="card" style="margin-top:14px">
+<h2>Time histories <em>compare with report Fig. 1 (FF5 RHC, elevon, pitch rate, altitude)</em></h2>
+<canvas id="strips" aria-label="Strip charts of stick, elevon, pitch rate and altitude"></canvas>
+<div class="legend"><span><i style="background:var(--series)"></i>RHC</span><span><i style="background:var(--cyan)"></i>elevon (faint = DFCS command)</span><span><i style="background:rgba(229,83,61,.5)"></i>elevon rate-limited</span><span><i style="background:var(--violet)"></i>q (faint = commanded)</span><span><i style="background:var(--amber)"></i>h<sub>c</sub> desired</span><span><i style="background:var(--cyan)"></i>h c.g.</span><span><i style="background:var(--violet)"></i>h<sub>p</sub> pilot eye</span></div>
+</section>
+<div class="grid three" style="margin-top:14px">
+<section class="card">
+<h2>Closed-loop stability map <em>cf. report Fig. 8</em></h2>
+<canvas id="map" aria-label="Stability map of pilot attitude crossover versus path gain"></canvas>
+<div class="legend"><span><i style="background:rgba(76,195,138,.8)"></i>stable (darker = better damped)</span><span><i style="background:rgba(229,83,61,.85)"></i>attitude-mode unstable</span><span><i style="background:rgba(242,179,61,.8)"></i>path-mode unstable</span></div>
+<p class="cap" id="mapNote"></p>
+</section>
+<section class="card">
+<h2>Attitude-loop frequency response <em>cf. Figs. 5, 9</em></h2>
+<canvas id="bode" aria-label="Bode plot of vehicle and pilot-vehicle attitude response"></canvas>
+<div class="legend"><span><i style="background:var(--cyan)"></i>vehicle θ/δ<sub>s</sub></span><span><i style="background:var(--series)"></i>pilot × vehicle</span><span><i style="background:#808080"></i>YF-12-like reference</span></div>
+<p class="cap" id="bodeNote"></p>
+</section>
+<section class="card">
+<h2>Pilot location vs CIR <em>cf. Figs. 4, 10</em></h2>
+<canvas id="cir" aria-label="Pilot location relative to center of instantaneous rotation and pilot-station response"></canvas>
+<p class="cap" id="cirNote"></p>
+</section>
+</div>
+<div class="grid two" style="margin-top:14px">
+<section class="card">
+<h2>Model structure <em>pilot–vehicle loops, after report Fig. 2</em></h2>
+<svg viewBox="0 0 860 250" width="100%" role="img" aria-label="Block diagram of the pilot-vehicle system">
+<defs><marker id="ar" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#a6a6a6"/></marker></defs>
+<rect x="6" y="8" width="380" height="150" rx="10" fill="none" stroke="#F08A5D" stroke-dasharray="5 4"/>
+<text x="16" y="26" fill="#F08A5D" font-size="12" font-weight="600">HUMAN PILOT (quasi-linear model)</text>
+<text x="14" y="82" fill="#ffffff" font-size="13">h</text><text x="23" y="86" fill="#ffffff" font-size="9">c</text>
+<circle cx="52" cy="78" r="10" fill="none" stroke="#a6a6a6"/><text x="47" y="83" fill="#a6a6a6" font-size="13">Σ</text>
+<line x1="32" y1="78" x2="41" y2="78" stroke="#a6a6a6" marker-end="url(#ar)"/>
+<rect x="76" y="56" width="100" height="44" rx="6" fill="#1a1a1a" stroke="#4d4d4d"/><text x="126" y="75" fill="#ffffff" font-size="12" text-anchor="middle">Y</text><text x="126" y="91" fill="#a6a6a6" font-size="11" text-anchor="middle">K_ph (°/ft)</text>
+<line x1="62" y1="78" x2="75" y2="78" stroke="#a6a6a6" marker-end="url(#ar)"/>
+<line x1="176" y1="78" x2="199" y2="78" stroke="#a6a6a6" marker-end="url(#ar)"/><text x="181" y="70" fill="#a6a6a6" font-size="11">θc</text>
+<circle cx="210" cy="78" r="10" fill="none" stroke="#a6a6a6"/><text x="205" y="83" fill="#a6a6a6" font-size="13">Σ</text>
+<rect x="236" y="50" width="140" height="56" rx="6" fill="#1a1a1a" stroke="#4d4d4d"/><text x="306" y="70" fill="#ffffff" font-size="12" text-anchor="middle">K_pθ (T_L s + 1)</text><text x="306" y="88" fill="#ffffff" font-size="12" text-anchor="middle">× e^(−τ_p s)</text><text x="306" y="101" fill="#a6a6a6" font-size="10" text-anchor="middle">lead &amp; neuromuscular delay</text>
+<line x1="220" y1="78" x2="235" y2="78" stroke="#a6a6a6" marker-end="url(#ar)"/>
+<line x1="376" y1="78" x2="412" y2="78" stroke="#a6a6a6" marker-end="url(#ar)"/><text x="384" y="70" fill="#F08A5D" font-size="11">δs RHC</text>
+<rect x="414" y="44" width="140" height="68" rx="6" fill="#1a1a1a" stroke="#4d4d4d"/><text x="484" y="63" fill="#ffffff" font-size="12" text-anchor="middle">DFCS</text><text x="484" y="79" fill="#a6a6a6" font-size="10.5" text-anchor="middle">rate cmd / att. hold</text><text x="484" y="93" fill="#a6a6a6" font-size="10.5" text-anchor="middle">e^(−τ_cmd s), q-loop G_q</text><text x="484" y="106" fill="#a6a6a6" font-size="10.5" text-anchor="middle">digital delay 0.0455 s</text>
+<line x1="554" y1="78" x2="578" y2="78" stroke="#a6a6a6" marker-end="url(#ar)"/>
+<rect x="580" y="50" width="118" height="56" rx="6" fill="#1a1a1a" stroke="#4d4d4d"/><text x="639" y="70" fill="#ffffff" font-size="12" text-anchor="middle">Elevon</text><text x="639" y="86" fill="#a6a6a6" font-size="10.5" text-anchor="middle">20 rad/s lag</text><text x="639" y="99" fill="#E5533D" font-size="10.5" text-anchor="middle">rate limit</text>
+<line x1="698" y1="78" x2="722" y2="78" stroke="#a6a6a6" marker-end="url(#ar)"/>
+<rect x="724" y="44" width="128" height="68" rx="6" fill="#1a1a1a" stroke="#4d4d4d"/><text x="788" y="63" fill="#ffffff" font-size="12" text-anchor="middle">Airframe</text><text x="788" y="79" fill="#a6a6a6" font-size="10.5" text-anchor="middle">2-DOF short period</text><text x="788" y="93" fill="#a6a6a6" font-size="10.5" text-anchor="middle">190 KEAS, 1/T_θ2 0.54</text><text x="788" y="106" fill="#a6a6a6" font-size="10.5" text-anchor="middle">Z_δ, M_δ → CIR 82 ft</text>
+<line x1="788" y1="112" x2="788" y2="200" stroke="#a6a6a6"/><line x1="788" y1="200" x2="210" y2="200" stroke="#a6a6a6"/><line x1="210" y1="200" x2="210" y2="90" stroke="#a6a6a6" marker-end="url(#ar)"/><text x="490" y="194" fill="#a6a6a6" font-size="11">θ (inner attitude loop)</text>
+<rect x="560" y="214" width="190" height="30" rx="6" fill="#1a1a1a" stroke="#B392F0"/><text x="655" y="234" fill="#ffffff" font-size="12" text-anchor="middle">h_p = h + l_x θ  (pilot eye)</text>
+<line x1="820" y1="112" x2="820" y2="229" stroke="#a6a6a6"/><line x1="820" y1="229" x2="752" y2="229" stroke="#a6a6a6" marker-end="url(#ar)"/>
+<line x1="560" y1="229" x2="52" y2="229" stroke="#B392F0"/><line x1="52" y1="229" x2="52" y2="90" stroke="#B392F0" marker-end="url(#ar)"/><text x="230" y="223" fill="#B392F0" font-size="11">h_p (outer path loop, as the pilot perceives it)</text>
+<text x="40" y="104" fill="#a6a6a6" font-size="12">−</text><text x="198" y="104" fill="#a6a6a6" font-size="12">−</text>
+</svg>
+<div class="eq" id="eq"></div>
+</section>
+<section class="card">
+<h2>Pilot rating vs attitude bandwidth <em>after report Fig. 21 (no rate limit)</em></h2>
+<canvas id="ch" aria-label="Cooper-Harper rating trend versus unstable frequency"></canvas>
+<p class="cap">Trend lines are approximate readings of the report’s fixed-base simulation ratings. <b>ω<sub>u</sub></b> is the frequency where the vehicle’s θ/δ<sub>s</sub> phase reaches −180°; the cyan line marks the configuration you are flying. Raising ω<sub>u</sub> from 2.3 (OFT) to ~5.5 rad/s took ratings from 5 to about 2 for experienced pilots, but 20–26 °/s elevon rate limits eroded much of that gain.</p>
+</section>
+</div>
+<section class="card" style="margin-top:14px">
+<h2>What the model shows</h2>
+<div class="find">
+<div><span class="big">0.264 s</span><h3>Delay, not gain, is the problem</h3><p>The Orbiter and YF-12 attitude amplitude responses match to ~5 rad/s; the difference is effective time delay (0.264 vs 0.093 s). Delay caps the usable attitude crossover just under 3.5 rad/s, right where FF5 oscillated.</p></div>
+<div><span class="big">82 ft</span><h3>The pilot sits aft of the CIR</h3><p>Elevon lift pulls the c.g. down as the nose comes up. With the cockpit behind the CIR, the pilot first sinks on a pull-up, giving h<sub>p</sub>/θ zeros of opposite sign and no phase help for path control.</p></div>
+<div><span class="big">≈ 1.2 dB</span><h3>A razor-thin stable window</h3><p>At flare-level attitude gain, too little path gain lets the attitude mode go unstable and too much drives the path mode unstable. The report found only ~1.2 dB between the two; tightening in the flare crosses it.</p></div>
+<div><span class="big">20–26 °/s</span><h3>Rate limits can undo the fix</h3><p>Quicker DFCS designs (mods a–c) raise ω<sub>u</sub> and ratings, but they demand more elevon rate. Saturation adds describing-function lag, so surface-rate capability must grow with responsiveness.</p></div>
+</div>
+</section>
+</main>
+<footer>
+<p><b>Source:</b> D. Teper, R. J. DiMarco, I. L. Ashkenas, R. H. Hoh, “Analyses of Shuttle Orbiter Approach and Landing Conditions,” NASA CR-163108 / Systems Technology Inc. TR-1137-1, July 1981 (contract NAS4-2581, NASA Dryden).</p>
+<p><b>Model notes:</b> Linearized longitudinal Orbiter at 190 KEAS using the report’s Appendix A derivatives (Z<sub>w</sub> −0.493, M<sub>w</sub> +0.0006, M<sub>q</sub> −0.286, Z<sub>δe</sub> −1.074 ft/s²/°, M<sub>δe</sub> −0.0131 rad/s²/°, U<sub>0</sub> 333 ft/s), constant speed. The DFCS is a simplified rate-command/attitude-hold loop whose command-path delay is solved so each configuration reproduces the report’s ω<sub>u</sub> (ALT matched to the K = 0.4 °/s/°, 1/T<sub>E</sub> = 3.5 rad/s, τ<sub>e</sub> = 0.264 s equivalent system). Pilot model per the report: Y<sub>pθ</sub> = K<sub>pθ</sub>(T<sub>L</sub>s+1)e<sup>−τs</sup> with τ from Fig. 6 (in-flight motion-cue credit), outer loop Y<sub>ph</sub> = K<sub>ph</sub>. The “YF-12-like” case uses the Orbiter airframe with YF-12 timing and a forward pilot station; it is not a YF-12 airframe model. Stability-map cells are classified from 60-s linear simulations. Pilot-rating curves are approximate readings of Fig. 21. This is an educational reconstruction, not a validated flight-dynamics tool.</p>
+</footer>
+<script>
+// ===== PIO core model (shared by live sim, map, analysis) =====
+const D2R = Math.PI/180, R2D = 180/Math.PI;
+const AF = { U:333.1, Zw:-0.4931, Mw:0.000599, Mq:-0.2863, Zd:-1.0742, Md:-0.01306, gamma0:-1.5 };
+// complex helpers
+const C = {
+m:(a,b)=>[a[0]*b[0]-a[1]*b[1], a[0]*b[1]+a[1]*b[0]],
+d:(a,b)=>{const q=b[0]*b[0]+b[1]*b[1]; return [(a[0]*b[0]+a[1]*b[1])/q,(a[1]*b[0]-a[0]*b[1])/q];},
+a:(a,b)=>[a[0]+b[0],a[1]+b[1]], s:(a,b)=>[a[0]-b[0],a[1]-b[1]],
+k:(a,k)=>[a[0]*k,a[1]*k], e:(ph)=>[Math.cos(ph),Math.sin(ph)],
+abs:(a)=>Math.hypot(a[0],a[1]), arg:(a)=>Math.atan2(a[1],a[0])
+};
+const K1 = AF.Mw*AF.Zd - AF.Md*AF.Zw;              // q/de numerator constant
+const X_CIR = AF.Zd/AF.Md;                           // ft fwd of cg (≈82 ft)
+const INV_TTH2 = -K1/AF.Md;                          // 1/T_theta2 (rad/s)
+function hpThetaZeros(lx){ // roots of (lx Md - Zd) s^2 + (Zd Mq + lx K1) s + U K1
+const a = lx*AF.Md - AF.Zd, b = AF.Zd*AF.Mq + lx*K1, c = AF.U*K1;
+if (Math.abs(a)<1e-9) return {type:'single', r:[-c/b]};
+const disc = b*b-4*a*c;
+if (disc>=0){ const r1=(-b+Math.sqrt(disc))/(2*a), r2=(-b-Math.sqrt(disc))/(2*a); return {type:'real', r:[r1,r2]}; }
+const wn=Math.sqrt(c/a), z=b/(2*a*wn); return {type:'complex', wn, z};
+}
+// Airframe q/de (rad/s per deg)
+function airQ(s){ const del = C.s(C.m(C.s(s,[AF.Mq,0]),C.s(s,[AF.Zw,0])),[AF.Mw*AF.U,0]);
+return C.d(C.a(C.k(s,AF.Md),[K1,0]), del); }
+// full augmented vehicle theta/ds (deg/deg)
+function vehTheta(w, P){
+const s=[0,w];
+const Pq = C.k(airQ(s), R2D);                       // deg/s per deg
+const A = C.d([20,0], C.a(s,[20,0]));
+const Dd = C.e(-w*P.tauDig);
+const Cc = C.a([P.Gq,0], C.d([P.Gi,0], s));
+const PA = C.m(Pq,A);
+const L = C.k(C.m(C.m(PA,Dd),Cc), -1);
+const one = C.a([1,0],L);
+let qq = C.m(C.k(C.e(-w*P.tauCmd), P.Ks), C.d(L,one));
+if (P.Kff>0){ const wo = C.d(s, C.a(s,[P.wWO,0]));
+const ff = C.k(C.m(wo,[1,0]), -P.Kff*P.Ks);
+qq = C.a(qq, C.d(C.m(PA,ff), one)); }
+return C.d(qq, s);
+}
+function pilotTF(w, Pl){ return C.m([Pl.Kp, Pl.Kp*Pl.TL*w], C.e(-w*Pl.tau)); }
+// unwrapped phase sweep → find -180 crossing (omega_u)
+function findWu(P, wmax=20){
+let prev=null, ph0=0, w0=0.05, unw=0;
+for(let w=0.05; w<=wmax; w*=1.01){
+let ph = C.arg(vehTheta(w,P));
+if(prev!==null){ let d=ph-prev; while(d>Math.PI) d-=2*Math.PI; while(d<-Math.PI) d+=2*Math.PI; unw+=d; } else unw=ph;
+prev=ph;
+if(unw <= -Math.PI){ return w; }
+}
+return NaN;
+}
+function eqWu(tau, invTE){ // K e^{-tau s}/(s(s/invTE+1)) -180 crossing
+let lo=0.1, hi=30; for(let i=0;i<60;i++){ const m=(lo+hi)/2; const ph=-Math.PI/2-Math.atan(m/invTE)-tau*m; if(ph>-Math.PI) lo=m; else hi=m; } return (lo+hi)/2; }
+function solveTauCmd(Pbase, target){
+const f=(t)=>{const P=Object.assign({},Pbase,{tauCmd:t}); return findWu(P);};
+let lo=0, hi=0.8; if(f(lo)<target) return {tau:0, wu:f(0), clamped:true};
+for(let i=0;i<40;i++){ const m=(lo+hi)/2; if(f(m)>target) lo=m; else hi=m; }
+return {tau:(lo+hi)/2, wu:target, clamped:false};
+}
+// ===== Delay buffer =====
+class Delay { constructor(maxT, dt){ this.n=Math.ceil(maxT/dt)+4; this.b=new Float64Array(this.n); this.i=0; this.dt=dt; }
+push(v){ this.i=(this.i+1)%this.n; this.b[this.i]=v; }
+get(T){ const k=T/this.dt; const k0=Math.floor(k), f=k-k0; const n=this.n;
+const a=this.b[((this.i-k0)%n+n)%n], b=this.b[((this.i-k0-1)%n+n)%n]; return a+(b-a)*f; }
+fill(v){ this.b.fill(v); } }
+// ===== Time-domain simulator =====
+class Sim {
+constructor(P, Pl, opt){ this.P=P; this.Pl=Pl; this.o=Object.assign({dt:0.005, lx:32.5, RL:Infinity, gust:0, tighten:false, task:'flare', seed:1, remnant:0, stickMax:25, linear:false, h0off:0},opt); this.reset(); }
+reset(){ const o=this.o, dt=o.dt;
+this.t=0; this.w=0; this.q=0; this.th=0; this.de=0; this.integ=0; this.lp=0; this.thcF=0; this.wg=0; this.rem=0;
+this.bP=new Delay(0.6,dt); this.bC=new Delay(0.9,dt); this.bD=new Delay(0.2,dt);
+this.sd = o.seed>>>0 || 1; this.satTime=0; this.done=false; this.tdSink=null; this.tdTheta=null;
+const T=this.task(); this._T=T; this.h = T.h0; this.hdot0 = T.level?0:AF.U*Math.sin(AF.gamma0*D2R); this.hc=T.hc(0);
+this.ds=0; this.dcmd=0; this.sat=false; this.rate=0; this.hp=this.h; this.qc=0; this.thc=0; this.gain=1;
+}
+rnd(){ // gaussian via xorshift + Box-Muller
+const u=()=>{ let x=this.sd; x^=x<<13; x^=x>>>17; x^=x<<5; this.sd=x>>>0; return (this.sd+0.5)/4294967296; };
+return Math.sqrt(-2*Math.log(u()))*Math.cos(2*Math.PI*u()); }
+task(){ const o=this.o, sink=-AF.U*Math.sin(AF.gamma0*D2R);
+if(o.task==='flare'){ const hA=80, off=32.2, Tf=(hA+off)/sink; // exponential flare from 80 ft to ~2.5 ft/s
+return {h0: hA+o.h0off, hc:(t)=>(hA+off)*Math.exp(-t/Tf)-off, hcd:(t)=>-(hA+off)/Tf*Math.exp(-t/Tf), land:true, Tend:30}; }
+if(o.task==='step'){ return {h0:50, hc:(t)=> t<1?50:40+10*Math.exp(-(t-1)/0.6), hcd:()=>0, land:false, Tend:30, level:true}; }
+return {h0:50, hc:()=>50, hcd:()=>0, land:false, Tend:40, level:true};
+}
+step(){
+const o=this.o, P=this.P, Pl=this.Pl, dt=o.dt; if(this.done) return;
+const T=this._T;
+const hc=T.hc(this.t); this.hc=hc;
+const thd=this.th*R2D, qd=this.q*R2D;
+const hp=this.h+o.lx*this.th; this.hp=hp;
+// pilot tightening (FF5-style) as runway approaches
+let g=0; if(o.tighten){ const x = T.land ? Math.max(0,Math.min(1,(70-this.h)/30)) : Math.max(0,Math.min(1,(this.t-4)/8)); g=x; }
+const gA=Math.pow(10,(o.tightenAtt??3)*g/20), gH=Math.pow(10,(o.tightenPath??6)*g/20); this.gain=g;
+// pilot outer loop: attitude bias proportional to path error
+const thc = Pl.Kph*gH*(hc-hp) + (T.level?0:Pl.ffTheta*(T.hcd(this.t)-this.hdot0)/AF.U*R2D);
+this.thc=thc;
+const tauF=0.08; this.thcF += (thc-this.thcF)*dt/tauF; const dthc=(thc-this.thcF)/tauF;
+if(o.remnant>0){ this.rem += (-this.rem/0.3)*dt + o.remnant*Math.sqrt(2*dt/0.3)*this.rnd(); }
+const up = Pl.Kp*gA*((thc-thd) + Pl.TL*(0.25*dthc-qd)) + this.rem;
+this.bP.push(up); let ds=o.stickFn? o.stickFn(this.t) : this.bP.get(Pl.tau); if(!o.linear) ds=Math.max(-o.stickMax,Math.min(o.stickMax,ds)); this.ds=ds;
+// DFCS
+this.bC.push(P.Ks*ds); const qc=this.bC.get(P.tauCmd); this.qc=qc;
+const e=qc-qd; if(!this.sat) this.integ+=e*dt;
+let ff=0; if(P.Kff>0){ this.lp += (ds-this.lp)*dt*P.wWO; ff=-P.Kff*P.Ks*(ds-this.lp); }
+const dc=-(P.Gq*e+P.Gi*this.integ); this.bD.push(dc); const dcmd=this.bD.get(P.tauDig)+ff; this.dcmd=dcmd;
+// rate-limited actuator (20 rad/s)
+let rate=20*(dcmd-this.de); this.sat=false;
+if(Math.abs(rate)>o.RL){ rate=Math.sign(rate)*o.RL; this.sat=true; this.satTime+=dt; }
+this.rate=rate; this.de+=rate*dt; if(!o.linear) this.de=Math.max(-38,Math.min(14,this.de));
+// gust (vertical, first-order Dryden-like)
+if(o.gust>0){ const Tg=0.6; this.wg += (-this.wg/Tg)*dt + o.gust*Math.sqrt(2*dt/Tg)*this.rnd(); }
+// airframe RK2 (midpoint)
+const f=(w,q,th)=>{ const wa=w-this.wg; return [AF.Zw*wa+AF.U*q+AF.Zd*this.de, AF.Mw*wa+AF.Mq*q+AF.Md*this.de, q, this.hdot0+AF.U*th-w]; };
+const k1=f(this.w,this.q,this.th); const k2=f(this.w+0.5*dt*k1[0], this.q+0.5*dt*k1[1], this.th+0.5*dt*k1[2]);
+this.w+=dt*k2[0]; this.q+=dt*k2[1]; this.th+=dt*k2[2]; this.h+=dt*k2[3];
+this.t+=dt;
+if(T.land && this.h<=0){ this.done=true; this.tdSink=-k2[3]; this.tdTheta=this.th*R2D; this.h=0; }
+if(this.t>=(o.Tend||T.Tend)) this.done=true;
+}
+}
+// configuration presets
+function baseDFCS(over){ return Object.assign({Ks:0.4, Gq:4.0, Gi:1.2, tauDig:0.0455, tauCmd:0.1, Kff:0, wWO:2.0}, over||{}); }
+const PRESETS = [
+{id:'ALT', name:'ALT FF5 (as flown, 1977)', short:'ALT', mods:'Equivalent system fit: K = 0.4 °/s/°, 1/T_E = 3.5 rad/s, τe = 0.264 s', gq:1, ff:0, eq:[0.264,3.5], lx:32.5},
+{id:'OFT', name:'OFT baseline', short:'OFT', mods:'No modifications', gq:1, ff:0, wu:2.3, lx:32.5},
+{id:'C5', name:'Config 5 — DFRC redesign', short:'5', mods:'Dryden: pitch rate + normal-accel feedback', gq:1.25, ff:0, wu:3.2, lx:32.5},
+{id:'C1', name:'Config 1 — mod a', short:'1', mods:'a) tighter pitch-rate loop (gain ×1.5)', gq:1.5, ff:0, wu:3.8, lx:32.5},
+{id:'C4', name:'Config 4 — mods a+c', short:'4', mods:'a) + c) bending filter moved to feedback path', gq:1.5, ff:0, wu:4.2, lx:32.5},
+{id:'C2', name:'Config 2 — mods a+b', short:'2', mods:'a) + b) washed-out analog stick feed-forward', gq:1.5, ff:2.0, wu:5.5, lx:32.5},
+{id:'C3', name:'Config 3 — mods a+b+c', short:'3', mods:'a) + b) + c)', gq:1.5, ff:2.0, wu:5.75, lx:32.5},
+{id:'YF12', name:'YF-12-like reference', short:'YF-12', mods:'τe = 0.093 s, pilot ahead of CIR', gq:1.5, ff:0, eq:[0.093,3.5], lx:100}
+];
+function buildPreset(pr){
+const P=baseDFCS({Gq:4.0*pr.gq, Gi:1.2*pr.gq, Kff:pr.ff});
+const target = pr.eq ? eqWu(pr.eq[0], pr.eq[1]) : pr.wu;
+const r=solveTauCmd(P,target); P.tauCmd=r.tau; return {P, wu:r.wu, target, clamped:r.clamped};
+}
+function fitEq(P){ // fit K e^{-tau s}/(s(TE s+1)), K=0.4, over 0.5..8 rad/s
+const ws=[]; for(let w=0.5;w<=6;w*=1.12) ws.push(w);
+const H=ws.map(w=>vehTheta(w,P)); let best=[1e9,0.3,0.2];
+for(let iT=2;iT<=60;iT++){ const TE=iT*0.01; for(let it=0;it<=60;it++){ const tau=it*0.01; let J=0;
+for(let k=0;k<ws.length;k++){ const w=ws[k]; const m=0.4/(w*Math.hypot(1,TE*w)); const ph=-Math.PI/2-Math.atan(TE*w)-tau*w;
+const dm=20*Math.log10(C.abs(H[k])/m); let dp=C.arg(H[k])-ph; while(dp>Math.PI)dp-=2*Math.PI; while(dp<-Math.PI)dp+=2*Math.PI;
+J+=dm*dm+0.05*(dp*R2D)*(dp*R2D); }
+if(J<best[0]) best=[J,TE,tau]; } }
+return {TE:best[1], tau:best[2], invTE:1/best[1]};
+}
+function pilotDelayFromLead(TL){ const x=Math.min(5,Math.max(0,1/TL)); return 1/(2.4+0.214*x) - 0.1; }
+function kpForCrossover(wc,P,Pl){ const v=C.m(pilotTF(wc,{Kp:1,TL:Pl.TL,tau:Pl.tau}),vehTheta(wc,P)); return 1/C.abs(v); } // Fig. 6 with in-flight motion-cue credit
+if(typeof module!=='undefined') module.exports={kpForCrossover,fitEq,pilotDelayFromLead,AF,C,Sim,PRESETS,buildPreset,findWu,vehTheta,pilotTF,eqWu,hpThetaZeros,X_CIR,INV_TTH2,baseDFCS,D2R,R2D};
+// ===== closed-loop stability probe (linear, no limits) =====
+function probe(P, Pl, lx, dt=0.01){
+const T=60, s=new Sim(P, Pl, {dt, lx, task:'step', linear:true, Tend:1e9});
+const n=Math.round(T/dt), w1=Math.round(20/dt), w2=Math.round(40/dt);
+const qs=new Float64Array(n); let p1=0,p2=0;
+for(let i=0;i<n;i++){ s.step(); const q=s.q*R2D, eh=(s.hc-s.hp); qs[i]=q; const e=Math.abs(q)+0.05*Math.abs(eh)+Math.abs(s.th*R2D);
+if(!isFinite(e)||e>1e4){ return {unstable:true, growth:99, mode:guessMode(qs,i,dt)}; }
+if(i>=w1&&i<w2) p1=Math.max(p1,e); else if(i>=w2) p2=Math.max(p2,e); }
+const growth=p2/(p1+1e-12);
+return {unstable: growth>1.0, growth, mode: guessMode(qs,n,dt)};
+}
+function guessMode(x,n,dt){ // dominant freq via zero crossings over the last 15 s
+const m=Math.max(0,n-Math.round(15/dt)); let mean=0; for(let i=m;i<n;i++) mean+=x[i]; mean/=Math.max(1,n-m);
+let zc=0; for(let i=m+1;i<n;i++) if((x[i-1]-mean)*(x[i]-mean)<0) zc++;
+return Math.PI*zc/((n-m)*dt);
+}
+if(typeof module!=='undefined'){ module.exports.probe=probe; module.exports.guessMode=guessMode; }
+</script>
+<script>
+// ===================== UI LAYER =====================
+(function(){
+const $=id=>document.getElementById(id);
+const COL={bg:'#0a0a0a',grid:'#333333',grid2:'#1f1f1f',ink:'#ffffff',muted:'#a6a6a6',acc:'#F08A5D',red:'#E5533D',amber:'#F2B33D',green:'#4CC38A',cyan:'#5EC8F2',violet:'#B392F0',white:'#FFFFFF',ref:'#808080'};
+const CH_ROWS=[ // Cooper-Harper trend (approximate reading of report Fig. 21, no rate limit)
+{id:'OFT',wu:2.3,exp:5.0,inx:7.0},{id:'C5',wu:3.2,exp:3.4,inx:5.8},{id:'C1',wu:3.8,exp:2.8,inx:4.9},
+{id:'C4',wu:4.2,exp:2.6,inx:4.5},{id:'C2',wu:5.5,exp:2.0,inx:2.7},{id:'C3',wu:5.75,exp:1.9,inx:2.4}];
+const S={ presetId:'ALT', P:null, wu:0, fit:null, lx:32.5, RL:Infinity, wc:3.3, khdb:-13, tighten:true, tPath:6, tAtt:2,
+gust:1, rem:0.3, task:'flare', h0off:0, speed:1, pitchX:3, seed:7, TL:0.286, tau:0.218, Kp:1, running:false, done:false,
+tauCmd:0.18, w180:3.2 };
+let sim=null, rec=null, pinned=null, lastFrame=0, acc=0;
+// ---------- canvas helper ----------
+function prep(c){ const r=c.getBoundingClientRect(), d=window.devicePixelRatio||1; const W=Math.max(10,Math.round(r.width)), H=Math.max(10,Math.round(r.height));
+if(c.width!==W*d||c.height!==H*d){ c.width=W*d; c.height=H*d; } const x=c.getContext('2d'); x.setTransform(d,0,0,d,0,0); x.clearRect(0,0,W,H); return {x,W,H}; }
+function txt(x,s,px,py,col,font,align,base){ x.fillStyle=col||COL.muted; x.font=font||'11px ui-monospace,Consolas,monospace'; x.textAlign=align||'left'; x.textBaseline=base||'alphabetic'; x.fillText(s,px,py); }
+const fmt=(v,n=1)=> (v>=0?'+':'')+v.toFixed(n);
+const db=v=>20*Math.log10(v);
+// ---------- configuration ----------
+function pilotFor(id, fit){ if(id==='ALT') return {TL:0.286, tau:0.218}; const TL=Math.min(0.5,Math.max(0.2,fit.TE)); return {TL, tau:pilotDelayFromLead(TL)}; }
+function applyPreset(id, keepLx){
+const pr=PRESETS.find(p=>p.id===id); S.presetId=id; const b=buildPreset(pr); S.P=b.P; S.tauCmd=b.P.tauCmd; S.wu=b.wu; S.fit=fitEq(S.P);
+const pl=pilotFor(id,S.fit); S.TL=pl.TL; S.tau=pl.tau; if(!keepLx) S.lx=pr.lx;
+$('cfg').value=id; $('mods').textContent=pr.mods; $('tauCmd').value=S.tauCmd.toFixed(3); $('lx').value=S.lx;
+refreshDerived();
+}
+function refreshDerived(){
+S.P.tauCmd=S.tauCmd; S.wu=findWu(S.P); S.fit=fitEq(S.P);
+S.Kp=kpForCrossover(S.wc,S.P,{TL:S.TL,tau:S.tau});
+// attitude-loop -180 crossing for mode classification
+let prev=null,unw=0; S.w180=NaN; for(let w=0.2;w<25;w*=1.01){ const v=C.m(pilotTF(w,{Kp:1,TL:S.TL,tau:S.tau}),vehTheta(w,S.P)); const ph=C.arg(v); if(prev!==null){let d=ph-prev; while(d>Math.PI)d-=2*Math.PI; while(d<-Math.PI)d+=2*Math.PI; unw+=d;} else unw=ph; prev=ph; if(unw<=-Math.PI){S.w180=w;break;} }
+updateLabels(); drawBode(); drawCIR(); drawCH(); scheduleMap(); if(!S.running) resetSim();
+}
+function updateLabels(){
+$('tauCmdV').textContent=S.tauCmd.toFixed(3)+' s'; $('lxV').textContent=S.lx.toFixed(1)+' ft';
+$('wcV').textContent=S.wc.toFixed(2)+' rad/s'; $('khV').textContent=S.khdb.toFixed(1)+' dB  ('+Math.pow(10,S.khdb/20).toFixed(3)+' °/ft)';
+$('gustV').textContent=S.gust.toFixed(1)+' ft/s'; $('remV').textContent=S.rem.toFixed(2)+' °'; $('tpV').textContent='+'+S.tPath.toFixed(0)+' dB path, +'+S.tAtt.toFixed(0)+' dB attitude';
+$('h0V').textContent=fmt(S.h0off,0)+' ft';
+const z=hpThetaZeros(S.lx); let zs;
+if(z.type==='real') zs=`1/T<sub>h2</sub>, 1/T<sub>h3</sub> = ${(-z.r[0]).toFixed(2)}, ${(-z.r[1]).toFixed(2)} rad/s (opposite signs → pilot aft of CIR)`;
+else if(z.type==='complex') zs=`ζ<sub>h</sub> = ${z.z.toFixed(2)}, ω<sub>h</sub> = ${z.wn.toFixed(2)} rad/s (complex pair → pilot ahead of CIR)`; else zs='single zero (pilot at CIR)';
+const kpdb=db(S.Kp);
+$('eq').innerHTML=`<div><span>ω<sub>u</sub> (vehicle −180°)</span><b>${S.wu.toFixed(2)} rad/s</b></div>
+<div><span>Equivalent system 1/T<sub>E</sub>, τ<sub>e</sub></span><b>${S.fit.invTE>=30?'&gt; 30':S.fit.invTE.toFixed(1)} rad/s, ${S.fit.tau.toFixed(3)} s</b></div>
+<div><span>DFCS command-path delay</span><b>${S.tauCmd.toFixed(3)} s</b></div>
+<div><span>Pilot lead T<sub>L</sub> / delay τ<sub>p</sub></span><b>${S.TL.toFixed(3)} s / ${S.tau.toFixed(3)} s</b></div>
+<div><span>Pilot attitude gain K<sub>pθ</sub></span><b>${kpdb.toFixed(1)} dB (${S.Kp.toFixed(2)} °/°)</b></div>
+<div><span>Attitude-loop instability ω<sub>180</sub></span><b>${isFinite(S.w180)?S.w180.toFixed(2):'—'} rad/s</b></div>
+<div><span>CIR for elevon inputs</span><b>${X_CIR.toFixed(1)} ft fwd of c.g.</b></div>
+<div><span>Path lag 1/T<sub>θ2</sub></span><b>${Math.abs(INV_TTH2).toFixed(3)} rad/s</b></div>
+<div class="wide"><span>h<sub>p</sub>/θ zeros</span><b>${zs}</b></div>`;
+}
+// ---------- simulation control ----------
+function simOpts(){ return {dt:0.005, lx:S.lx, RL:S.RL, gust:S.gust, remnant:S.rem, tighten:S.tighten, tightenPath:S.tPath, tightenAtt:S.tAtt, task:S.task, seed:S.seed, h0off:S.h0off}; }
+function pilot(){ return {Kp:S.Kp, Kph:Math.pow(10,S.khdb/20), TL:S.TL, tau:S.tau, ffTheta:1}; }
+function resetSim(){ sim=new Sim(Object.assign({},S.P), pilot(), simOpts()); rec={t:[],ds:[],de:[],dc:[],q:[],qc:[],hp:[],h:[],hc:[],sat:[],x:[],gain:[]}; S.done=false; S.running=false; $('run').textContent='▶ Run'; $('verdict').innerHTML='<span class="muted">Ready. Press Run.</span>'; drawScene(); drawStrips(); hud(); }
+function record(){ rec.t.push(sim.t); rec.ds.push(sim.ds); rec.de.push(sim.de); rec.dc.push(sim.dcmd); rec.q.push(sim.q*R2D); rec.qc.push(sim.qc); rec.hp.push(sim.hp); rec.h.push(sim.h); rec.hc.push(sim.hc); rec.sat.push(sim.sat?1:0); rec.gain.push(sim.gain); }
+function loop(ts){
+if(!lastFrame) lastFrame=ts; let el=Math.min(0.05,(ts-lastFrame)/1000); lastFrame=ts;
+if(S.running && !sim.done){ acc+=el*S.speed; let n=0; while(acc>=sim.o.dt && n<4000){ sim.step(); n++; acc-=sim.o.dt; if(Math.round(sim.t/sim.o.dt)%4===0) record();
+const lost = Math.abs(sim.hc-sim.hp)>80 || Math.abs(sim.th*R2D)>25; if(lost){ sim.done=true; sim.lost=true; } if(sim.done) break; }
+if(sim.done){ S.running=false; S.done=true; $('run').textContent='▶ Run'; finish(); }
+drawScene(); drawStrips(); hud(); }
+requestAnimationFrame(loop);
+}
+function detect(){ // PIO detector on the last 4 s of pitch rate
+const n=rec.q.length, m=Math.max(0,n-200); if(n-m<60) return null; let mean=0,mx=-1e9,mn=1e9; for(let i=m;i<n;i++){ mean+=rec.q[i]; mx=Math.max(mx,rec.q[i]); mn=Math.min(mn,rec.q[i]); } mean/=n-m;
+let zc=0; for(let i=m+1;i<n;i++) if((rec.q[i-1]-mean)*(rec.q[i]-mean)<0) zc++; const w=Math.PI*zc/((n-m)*0.02); const amp=(mx-mn)/2;
+let dmx=-1e9,dmn=1e9; for(let i=m;i<n;i++){ dmx=Math.max(dmx,rec.dc[i]); dmn=Math.min(dmn,rec.dc[i]); }
+return {w,amp,mode: w>0.75*(S.w180||3)?'attitude':'path', dAmp:(dmx-dmn)/2}; }
+function hud(){
+if(!sim) return; const d=detect(); const hd=sim._T? (sim.hdot0+AF.U*sim.th-sim.w):0;
+$('hud').innerHTML=`<div><span>t</span><b>${sim.t.toFixed(1)} s</b></div><div><span>h (gear)</span><b>${sim.h.toFixed(1)} ft</b></div>
+<div><span>ḣ</span><b>${hd.toFixed(1)} ft/s</b></div><div><span>θ pert.</span><b>${fmt(sim.th*R2D,2)}°</b></div>
+<div><span>q</span><b>${fmt(sim.q*R2D,2)} °/s</b></div><div><span>RHC δ<sub>s</sub></span><b>${fmt(sim.ds,1)}°</b></div>
+<div><span>elevon δ<sub>e</sub></span><b>${fmt(sim.de,1)}°</b></div><div class="${sim.sat?'sat':''}"><span>elevon rate</span><b>${fmt(sim.rate,0)} °/s</b></div>
+<div><span>pilot tightening</span><b>${(sim.gain*100).toFixed(0)}%</b></div>`;
+const pio=$('pio'); if(d && d.amp>2.0 && d.w>0.6){ pio.className='pio on '+d.mode; pio.innerHTML=`PIO — ${d.mode} mode ≈ ${d.w.toFixed(1)} rad/s, q ±${d.amp.toFixed(1)} °/s`; }
+else if(d && d.amp>1.0 && d.w>0.6){ pio.className='pio warn'; pio.innerHTML=`Oscillation building ≈ ${d.w.toFixed(1)} rad/s, q ±${d.amp.toFixed(1)} °/s`; }
+else { pio.className='pio'; pio.innerHTML='No sustained oscillation'; }
+// rate-limit describing function
+if(d && isFinite(S.RL) && d.dAmp>0.1 && d.w>0.3){ const r=Math.PI*S.RL/(2*d.dAmp*d.w); $('rldf').innerHTML= r<1? `Rate limit active: describing-function lag ≈ <b>${(Math.acos(r)*R2D).toFixed(0)}°</b> at ${d.w.toFixed(1)} rad/s (A = ${d.dAmp.toFixed(1)}°)` : `Rate limit not saturating at current amplitude (A·ω = ${(d.dAmp*d.w).toFixed(0)} °/s vs onset ${(2*S.RL/Math.PI).toFixed(0)} °/s)`; }
+else $('rldf').innerHTML= isFinite(S.RL)? 'Rate limit armed — no sustained oscillation to analyze' : 'No elevon rate limit applied (report: rate limiting played little role in FF5 itself)';
+}
+function finish(){
+let qpk=0, satn=0; for(let i=0;i<rec.q.length;i++){ qpk=Math.max(qpk,Math.abs(rec.q[i])); satn+=rec.sat[i]; }
+const sat=100*satn/Math.max(1,rec.q.length); const d=detect(); let html='';
+if(sim.lost) html=`<b class="bad">Loss of control</b> — path error exceeded 80 ft / pitch exceeded 25°. Peak q ${qpk.toFixed(1)} °/s, elevon rate-limited ${sat.toFixed(0)}% of the run.`;
+else if(sim.tdSink!==null){ const s=sim.tdSink; const cls=s>9?'bad':s>5?'warn':'good'; const word=s>9?'Hard / bounced landing':s>5?'Firm landing':'Normal touchdown';
+html=`<b class="${cls}">${word}</b> — sink ${s.toFixed(1)} ft/s at ${sim.t.toFixed(1)} s, θ ${fmt(sim.tdTheta,1)}° from trim. Peak q ${qpk.toFixed(1)} °/s; elevon rate-limited ${sat.toFixed(0)}% of the run.`; }
+else html=`<b class="good">Run complete</b> — peak q ${qpk.toFixed(1)} °/s; final path error ${(sim.hc-sim.hp).toFixed(1)} ft; elevon rate-limited ${sat.toFixed(0)}% of the run.`;
+if(d && d.amp>2) html+=` Dominant oscillation ≈ ${d.w.toFixed(1)} rad/s (${d.mode} mode).`;
+$('verdict').innerHTML=html;
+}
+// ---------- scene ----------
+const ORB=[[60,0],[57,2.2],[52,4.2],[44,6.8],[36,8.8],[30,9.6],[22,10],[-40,10],[-46,9.5],[-50,26],[-57,28],[-60,26],[-62,10],[-62,2],[-58,-1],[-45,-4],[-30,-5],[30,-5],[45,-4.2],[55,-2]];
+function drawScene(){
+const c=$('scene'), {x,W,H}=prep(c); if(!sim) return;
+const g=x.createLinearGradient(0,0,0,H); g.addColorStop(0,'#0D2340'); g.addColorStop(0.75,'#1B3A5C'); g.addColorStop(1,'#2A4A6B'); x.fillStyle=g; x.fillRect(0,0,W,H);
+const top=18, gy=H-46, hmax=95, ys=(gy-top)/hmax; const ftPx=W/2600; const ax=W*0.36;
+const Y=h=>gy-h*ys; const t=sim.t;
+// ground
+x.fillStyle='#3B3A35'; x.fillRect(0,gy,W,H-gy); x.fillStyle='#55534C'; x.fillRect(0,gy,W,5);
+const dist=AF.U*t; // runway markings
+x.fillStyle='#CFCAB8'; for(let k=-2;k<16;k++){ const wx=(Math.floor(dist/200)*200+k*200-dist)*ftPx+ax; x.fillRect(wx,gy+14,60*ftPx+6,3); }
+// altitude grid
+for(let h=0;h<=90;h+=10){ x.strokeStyle=h===0?'#6B7D95':'rgba(143,166,194,0.14)'; x.beginPath(); x.moveTo(0,Y(h)); x.lineTo(W,Y(h)); x.stroke(); if(h>0) txt(x,h+' ft',4,Y(h)-3,'rgba(143,166,194,0.7)'); }
+// desired path ahead/behind
+x.setLineDash([6,5]); x.strokeStyle=COL.amber; x.lineWidth=1.5; x.beginPath(); const T=sim._T;
+for(let tt=Math.max(0,t-8); tt<=t+5; tt+=0.05){ const px=ax+(tt-t)*AF.U*ftPx; const py=Y(T.hc(tt)); if(tt===Math.max(0,t-8)) x.moveTo(px,py); else x.lineTo(px,py);} x.stroke(); x.setLineDash([]);
+// flown traces
+const tr=(arr,col,w)=>{ x.strokeStyle=col; x.lineWidth=w; x.beginPath(); let f=true; for(let i=0;i<rec.t.length;i++){ const tt=rec.t[i]; if(tt<t-8) continue; const px=ax+(tt-t)*AF.U*ftPx, py=Y(arr[i]); if(f){x.moveTo(px,py); f=false;} else x.lineTo(px,py);} x.stroke(); };
+if(pinned){ x.globalAlpha=0.5; const pr=pinned; x.strokeStyle=COL.ref; x.lineWidth=1.2; x.beginPath(); let f=true; for(let i=0;i<pr.t.length;i++){ const tt=pr.t[i]; if(tt<t-8||tt>t) continue; const px=ax+(tt-t)*AF.U*ftPx, py=Y(pr.h[i]); if(f){x.moveTo(px,py); f=false;} else x.lineTo(px,py);} x.stroke(); x.globalAlpha=1; }
+tr(rec.h,COL.cyan,2); tr(rec.hp,COL.violet,1.2);
+// aircraft
+const thTrim=10.4+AF.gamma0; const thv=(sim.th*R2D)*S.pitchX + thTrim; const sc=0.95*Math.min(1.25, W/900);
+x.save(); x.translate(ax, Y(sim.h)-10*sc); x.rotate(-thv*D2R);
+x.fillStyle='#E9EEF5'; x.strokeStyle='#0B1D33'; x.lineWidth=1; x.beginPath(); ORB.forEach((p,i)=>{ const px=p[0]*sc, py=-p[1]*sc; if(i) x.lineTo(px,py); else x.moveTo(px,py); }); x.closePath(); x.fill(); x.stroke();
+x.fillStyle='#1A1A1A'; x.beginPath(); x.moveTo(-30*sc,5*sc); x.lineTo(50*sc,5*sc); x.lineTo(56*sc,2*sc); x.lineTo(45*sc,4.2*sc); x.lineTo(30*sc,5*sc); x.closePath(); x.fill();
+x.fillStyle='#1A2A40'; x.fillRect(36*sc,-8.6*sc,8*sc,2.6*sc);
+// elevon
+x.save(); x.translate(-60*sc,2*sc); x.rotate(sim.de*D2R*1.0); x.fillStyle=sim.sat?COL.red:COL.acc; x.fillRect(-9*sc,-1.2*sc,9*sc,2.4*sc); x.restore();
+// c.g., pilot, CIR markers
+const dot=(px,col,lab,dy)=>{ x.fillStyle=col; x.beginPath(); x.arc(px*sc,0,3.2,0,7); x.fill(); x.save(); x.rotate(thv*D2R); txt(x,lab,0,0,col,'10px system-ui,sans-serif'); x.restore(); };
+x.fillStyle=COL.cyan; x.beginPath(); x.arc(0,0,3.5,0,7); x.fill();
+x.fillStyle=COL.violet; x.beginPath(); x.arc(S.lx*sc*0.9,-7*sc,3.5,0,7); x.fill();
+x.strokeStyle=COL.amber; x.lineWidth=1.5; const cx=X_CIR*sc*0.9; x.beginPath(); x.moveTo(cx-4,-4); x.lineTo(cx+4,4); x.moveTo(cx-4,4); x.lineTo(cx+4,-4); x.stroke();
+x.restore();
+// legend
+const lg=[[COL.cyan,'c.g. / gear path'],[COL.violet,'pilot-eye path h_p'],[COL.amber,'desired path h_c   ✕ CIR']]; let lx0=W-200; lg.forEach((l,i)=>{ x.fillStyle=l[0]; x.fillRect(lx0,12+i*15,10,3); txt(x,l[1],lx0+15,17+i*15,'#d9d9d9','11px system-ui,sans-serif'); });
+txt(x,`pitch ×${S.pitchX} · vertical scale exaggerated`,W-200,62,'rgba(201,214,230,0.6)','10px system-ui,sans-serif');
+if(S.done||sim.done){ txt(x, sim.lost?'LOSS OF CONTROL':(sim.tdSink!==null?`TOUCHDOWN  ${sim.tdSink.toFixed(1)} ft/s`:'END'), W/2, 40, sim.lost||sim.tdSink>9?COL.red:COL.green, 'bold 18px system-ui,sans-serif','center'); }
+}
+// ---------- strip charts ----------
+function drawStrips(){
+const c=$('strips'), {x,W,H}=prep(c); const L=58, R=12, n=4, gap=8, top=8, chH=(H-top-22-gap*(n-1))/n;
+const Tend = sim && sim._T ? (sim._T.land? 18 : sim._T.Tend) : 20; const tmax=Math.max(Tend, rec&&rec.t.length?rec.t[rec.t.length-1]:0);
+const X=t=>L+(W-L-R)*t/tmax;
+const chans=[ {lab:'RHC δs (°)',sets:[['ds',COL.acc]],ref:'ds'}, {lab:'Elevon δe (°)',sets:[['dc','rgba(240,138,93,0.35)'],['de',COL.cyan]],ref:'de',sat:true},
+{lab:'Pitch rate q (°/s)',sets:[['qc','rgba(179,146,240,0.45)'],['q',COL.violet]],ref:'q'}, {lab:'Altitude (ft)',sets:[['hc',COL.amber],['hp','rgba(179,146,240,0.8)'],['h',COL.cyan]],ref:'h',alt:true} ];
+chans.forEach((ch,k)=>{ const y0=top+k*(chH+gap); x.fillStyle='#0C1B30'; x.fillRect(L,y0,W-L-R,chH);
+let lo=1e9,hi=-1e9; const all=[rec]; if(pinned) all.push(pinned); all.forEach(r=>ch.sets.forEach(s=>{ const a=r[s[0]]; for(let i=0;i<a.length;i++){ lo=Math.min(lo,a[i]); hi=Math.max(hi,a[i]); } }));
+if(!isFinite(lo)){lo=-1;hi=1;} if(!ch.alt){ const m=Math.max(Math.abs(lo),Math.abs(hi),ch.ref==='q'?2:2); lo=-m*1.1; hi=m*1.1; } else { lo=Math.min(lo,0)-2; hi=hi+4; }
+const Yv=v=>y0+chH-(v-lo)/(hi-lo)*chH;
+x.strokeStyle=COL.grid2; x.lineWidth=1; for(let tt=0;tt<=tmax;tt+=2){ x.beginPath(); x.moveTo(X(tt),y0); x.lineTo(X(tt),y0+chH); x.stroke(); }
+if(!ch.alt){ x.strokeStyle=COL.grid; x.beginPath(); x.moveTo(L,Yv(0)); x.lineTo(W-R,Yv(0)); x.stroke(); }
+// saturation shading
+if(ch.sat){ x.fillStyle='rgba(229,83,61,0.28)'; for(let i=0;i<rec.t.length;i++) if(rec.sat[i]) x.fillRect(X(rec.t[i])-1,y0,2.5,chH); }
+if(pinned){ const s=ch.sets[ch.sets.length-1][0]; x.strokeStyle='rgba(160,175,195,0.55)'; x.lineWidth=1; x.setLineDash([3,3]); x.beginPath(); pinned[s].forEach((v,i)=>{ const px=X(pinned.t[i]),py=Yv(v); i?x.lineTo(px,py):x.moveTo(px,py);}); x.stroke(); x.setLineDash([]); }
+ch.sets.forEach(s=>{ const a=rec[s[0]]; x.strokeStyle=s[1]; x.lineWidth=s[0]==='hc'||s[0]==='dc'||s[0]==='qc'?1.2:1.7; x.beginPath(); for(let i=0;i<a.length;i++){ const px=X(rec.t[i]),py=Yv(a[i]); i?x.lineTo(px,py):x.moveTo(px,py);} x.stroke(); });
+txt(x,ch.lab,L+6,y0+13,'#d9d9d9','11px system-ui,sans-serif'); txt(x,hi.toFixed(ch.alt?0:1),L-5,y0+10,COL.muted,undefined,'right'); txt(x,lo.toFixed(ch.alt?0:1),L-5,y0+chH-2,COL.muted,undefined,'right');
+});
+for(let tt=0;tt<=tmax;tt+=2) txt(x,tt+'s',X(tt),H-6,COL.muted,undefined,'center');
+if(pinned) txt(x,'dashed = pinned reference: '+pinned.label,W-R-4,H-6,'#A9B8CC','10px system-ui,sans-serif','right');
+}
+// ---------- Bode ----------
+function drawBode(){
+const c=$('bode'), {x,W,H}=prep(c); const L=46,R=10,T=10,B=24, mid=(H-T-B)/2; const w0=0.3,w1=20;
+const X=w=>L+(W-L-R)*Math.log(w/w0)/Math.log(w1/w0);
+const A0=-40,A1=30, P0=-360,P1=-60; const YA=v=>T+mid-(v-A0)/(A1-A0)*(mid-6), YP=v=>T+mid+6+(mid-6)-(v-P0)/(P1-P0)*(mid-6);
+x.fillStyle='#0C1B30'; x.fillRect(L,T,W-L-R,mid-6); x.fillRect(L,T+mid+6,W-L-R,mid-6);
+[0.5,1,2,5,10,20].forEach(w=>{ x.strokeStyle=COL.grid2; x.beginPath(); x.moveTo(X(w),T); x.lineTo(X(w),H-B); x.stroke(); txt(x,String(w),X(w),H-8,COL.muted,undefined,'center'); });
+[-20,0,20].forEach(v=>{ x.strokeStyle=v===0?COL.grid:COL.grid2; x.beginPath(); x.moveTo(L,YA(v)); x.lineTo(W-R,YA(v)); x.stroke(); txt(x,v+'',L-4,YA(v)+4,COL.muted,undefined,'right'); });
+[-90,-180,-270].forEach(v=>{ x.strokeStyle=v===-180?'rgba(229,83,61,0.6)':COL.grid2; x.beginPath(); x.moveTo(L,YP(v)); x.lineTo(W-R,YP(v)); x.stroke(); txt(x,v+'°',L-4,YP(v)+4,COL.muted,undefined,'right'); });
+txt(x,'dB',L+4,T+12,COL.muted); txt(x,'phase',L+4,T+mid+18,COL.muted); txt(x,'ω (rad/s)',W-R-4,H-8,COL.muted,undefined,'right');
+const curve=(fn,col,dash,wid)=>{ const A=[],P=[]; let prev=null,unw=0; for(let w=w0;w<=w1;w*=1.02){ const v=fn(w); const ph=C.arg(v); if(prev!==null){let d=ph-prev; while(d>Math.PI)d-=2*Math.PI; while(d<-Math.PI)d+=2*Math.PI; unw+=d;} else unw=ph; prev=ph; A.push([w,20*Math.log10(C.abs(v))]); P.push([w,unw*R2D]); }
+x.strokeStyle=col; x.lineWidth=wid||1.8; x.setLineDash(dash||[]); x.beginPath(); A.forEach((p,i)=>{ const py=Math.max(T,Math.min(T+mid-6,YA(p[1]))); i?x.lineTo(X(p[0]),py):x.moveTo(X(p[0]),py);}); x.stroke();
+x.beginPath(); P.forEach((p,i)=>{ const py=Math.max(T+mid+6,Math.min(H-B,YP(p[1]))); i?x.lineTo(X(p[0]),py):x.moveTo(X(p[0]),py);}); x.stroke(); x.setLineDash([]); return {A,P}; };
+const ref=buildPreset(PRESETS.find(p=>p.id==='YF12')).P;
+curve(w=>vehTheta(w,ref),COL.ref,[4,4],1.3);
+curve(w=>vehTheta(w,S.P),COL.cyan);
+const pv=curve(w=>C.m(pilotTF(w,{Kp:S.Kp,TL:S.TL,tau:S.tau}),vehTheta(w,S.P)),COL.acc);
+// crossover & PM
+let wc=null,pm=null; for(let i=1;i<pv.A.length;i++){ if(pv.A[i-1][1]>=0&&pv.A[i][1]<0){ wc=pv.A[i][0]; pm=180+pv.P[i][1]; break; } }
+if(isFinite(S.wu)){ x.strokeStyle=COL.red; x.setLineDash([2,3]); x.beginPath(); x.moveTo(X(S.wu),T); x.lineTo(X(S.wu),H-B); x.stroke(); x.setLineDash([]); txt(x,'ω_u '+S.wu.toFixed(2),X(S.wu)+3,T+mid+20,COL.red); }
+if(wc){ x.fillStyle=COL.acc; x.beginPath(); x.arc(X(wc),YA(0),3.5,0,7); x.fill(); }
+$('bodeNote').innerHTML = wc? `Pilot-vehicle crossover ω<sub>c</sub> = <b>${wc.toFixed(2)} rad/s</b>, phase margin <b class="${pm<15?'bad':pm<35?'warn':'good'}">${pm.toFixed(0)}°</b>${pm<0?' — the attitude loop alone is unstable; only path-loop closure holds it (the report’s “finite path gain required” region).':''}` : 'No 0-dB crossing in range';
+}
+// ---------- CIR / pilot location ----------
+function drawCIR(){
+const c=$('cir'), {x,W,H}=prep(c); const top=H*0.42;
+// body diagram
+const sx=(W-40)/150, ox=20+62*sx, oy=top*0.55; const P=(xb,zb)=>[ox+xb*sx, oy-zb*sx];
+x.fillStyle='#4d4d4d'; x.beginPath(); ORB.forEach((p,i)=>{ const q=P(p[0],p[1]*0.6); i?x.lineTo(q[0],q[1]):x.moveTo(q[0],q[1]); }); x.closePath(); x.fill();
+x.strokeStyle=COL.grid; x.beginPath(); x.moveTo(P(-62,0)[0],oy); x.lineTo(P(88,0)[0],oy); x.stroke();
+const mark=(xb,col,lab,up)=>{ const q=P(xb,0); x.fillStyle=col; x.beginPath(); x.arc(q[0],q[1],4,0,7); x.fill(); txt(x,lab,q[0],up?q[1]-10:q[1]+18,col,'11px system-ui,sans-serif','center'); };
+mark(0,COL.cyan,'c.g.',false); mark(X_CIR,COL.amber,'CIR '+X_CIR.toFixed(0)+' ft',true); mark(S.lx,COL.violet,'pilot '+S.lx.toFixed(0)+' ft',S.lx>X_CIR-15&&S.lx<X_CIR+15?false:false);
+// initial heave arrow at pilot for nose-up command
+const a0=-AF.Zd*1, aP=(S.lx*AF.Md-AF.Zd); // ft/s^2 per deg (sign: + = down for TEU? show direction)
+const up = aP<0; const q=P(S.lx,0); x.strokeStyle=up?COL.green:COL.red; x.fillStyle=x.strokeStyle; x.lineWidth=2; const L=22, dir=up?-1:1;
+x.beginPath(); x.moveTo(q[0]+14,q[1]); x.lineTo(q[0]+14,q[1]+dir*L); x.stroke(); x.beginPath(); x.moveTo(q[0]+9,q[1]+dir*(L-6)); x.lineTo(q[0]+14,q[1]+dir*L); x.lineTo(q[0]+19,q[1]+dir*(L-6)); x.fill();
+txt(x, up? 'pilot rises at once on pull-up' : 'pilot first SINKS on pull-up', q[0]+24, q[1]+dir*12, up?COL.green:COL.red, '11px system-ui,sans-serif');
+// step response: 1-s RHC pull, closed DFCS, pilot out of loop
+const run=(lx)=>{ const s=new Sim(Object.assign({},S.P),{Kp:0,Kph:0,TL:0,tau:0.1,ffTheta:0},{dt:0.005,lx,task:'hold',linear:true,stickFn:(t)=>t<1?5:0,Tend:1e9}); const out=[]; const h0=s.h; for(let i=0;i<=800;i++){ if(i%4===0) out.push([s.t,s.th*R2D,(s.h+lx*s.th)-h0]); s.step(); } return out; };
+const a=run(S.lx), b=run(100); const y0=top+8, hh=H-y0-20, L2=40, R2=10; const X=t=>L2+(W-L2-R2)*t/4;
+let lo=0,hi=0; [a,b].forEach(r=>r.forEach(p=>{lo=Math.min(lo,p[2]);hi=Math.max(hi,p[2]);})); hi=Math.max(hi,0.5); lo=Math.min(lo,-0.3); const Y=v=>y0+hh-(v-lo)/(hi-lo)*hh;
+x.fillStyle='#0C1B30'; x.fillRect(L2,y0,W-L2-R2,hh); x.strokeStyle=COL.grid; x.beginPath(); x.moveTo(L2,Y(0)); x.lineTo(W-R2,Y(0)); x.stroke();
+x.fillStyle='rgba(240,138,93,0.15)'; x.fillRect(X(0),y0,X(1)-X(0),hh);
+const ln=(r,col,dash)=>{ x.strokeStyle=col; x.lineWidth=1.8; x.setLineDash(dash||[]); x.beginPath(); r.forEach((p,i)=>{ i?x.lineTo(X(p[0]),Y(p[2])):x.moveTo(X(p[0]),Y(p[2])); }); x.stroke(); x.setLineDash([]); };
+ln(b,COL.ref,[4,3]); ln(a,COL.violet);
+for(let t=0;t<=4;t++) txt(x,t+'s',X(t),H-6,COL.muted,undefined,'center'); txt(x,hi.toFixed(1)+' ft',L2-4,y0+10,COL.muted,undefined,'right'); txt(x,lo.toFixed(1),L2-4,y0+hh,COL.muted,undefined,'right');
+txt(x,'Pilot-station height after a 1-s, 5° RHC pull',L2+6,y0+13,'#d9d9d9','11px system-ui,sans-serif');
+txt(x,'— current pilot location   - - pilot at 100 ft (ahead of CIR)',L2+6,y0+27,COL.muted,'10px system-ui,sans-serif');
+let mn=0,tm=0; a.forEach(p=>{ if(p[2]<mn){mn=p[2];tm=p[0];} });
+$('cirNote').innerHTML = mn<-0.005? `Initial wrong-way motion: pilot drops <b class="bad">${(-mn*12).toFixed(1)} in</b> at ${tm.toFixed(2)} s before climbing.` : 'Pilot station moves in the commanded direction immediately.';
+}
+// ---------- Cooper-Harper ----------
+function drawCH(){
+const c=$('ch'), {x,W,H}=prep(c); const L=34,R=12,T=12,B=26; const X=w=>L+(W-L-R)*(w-2)/4.5, Y=r=>T+(H-T-B)*(r-1)/9;
+x.fillStyle='#0C1B30'; x.fillRect(L,T,W-L-R,H-T-B);
+[[1,3.5,'rgba(76,195,138,0.10)','Level 1'],[3.5,6.5,'rgba(242,179,61,0.08)','Level 2'],[6.5,10,'rgba(229,83,61,0.08)','Level 3']].forEach(b=>{ x.fillStyle=b[2]; x.fillRect(L,Y(b[0]),W-L-R,Y(b[1])-Y(b[0])); txt(x,b[3],W-R-4,Y(b[0])+12,COL.muted,'10px system-ui,sans-serif','right'); });
+for(let r=1;r<=10;r++) txt(x,String(r),L-5,Y(r)+4,COL.muted,undefined,'right'); for(let w=2;w<=6.5;w+=0.5) if(w%1===0) txt(x,String(w),X(w),H-8,COL.muted,undefined,'center');
+txt(x,'ω_u (rad/s)',W-R,H-8,COL.muted,undefined,'right');
+const line=(k,col,dash)=>{ x.strokeStyle=col; x.lineWidth=2; x.setLineDash(dash||[]); x.beginPath(); CH_ROWS.forEach((r,i)=>{ i?x.lineTo(X(r.wu),Y(r[k])):x.moveTo(X(r.wu),Y(r[k])); }); x.stroke(); x.setLineDash([]); };
+line('inx',COL.ref,[5,4]); line('exp',COL.acc);
+CH_ROWS.forEach(r=>{ x.fillStyle=COL.acc; x.beginPath(); x.arc(X(r.wu),Y(r.exp),3.5,0,7); x.fill(); txt(x,r.id==='OFT'?'OFT':r.id.replace('C',''),X(r.wu),Y(r.exp)-7,'#d9d9d9','10px system-ui,sans-serif','center'); });
+if(isFinite(S.wu)){ x.strokeStyle=COL.cyan; x.setLineDash([3,3]); x.beginPath(); x.moveTo(X(Math.min(6.5,S.wu)),T); x.lineTo(X(Math.min(6.5,S.wu)),H-B); x.stroke(); x.setLineDash([]); txt(x,'current',X(Math.min(6.5,S.wu))+3,T+12,COL.cyan); }
+txt(x,'experienced',L+6,H-B-20,COL.acc,'10px system-ui,sans-serif'); txt(x,'inexperienced',L+6,H-B-6,COL.ref,'10px system-ui,sans-serif');
+}
+// ---------- stability map ----------
+let mapTok=0, mapTimer=null, mapData=null;
+const MAP={k0:-30,k1:6,dk:1.5,w0:1.5,w1:6,dw:0.25};
+function scheduleMap(){ clearTimeout(mapTimer); mapTimer=setTimeout(computeMap,120); }
+function computeMap(){
+const tok=++mapTok; const nk=Math.round((MAP.k1-MAP.k0)/MAP.dk)+1, nw=Math.round((MAP.w1-MAP.w0)/MAP.dw)+1;
+mapData={nk,nw,cells:new Array(nk*nw).fill(null)}; $('mapNote').textContent='Computing closed-loop stability…';
+const P=Object.assign({},S.P), lx=S.lx, TL=S.TL, tau=S.tau, w180=S.w180; let row=0;
+const kps=[]; for(let j=0;j<nw;j++) kps.push(kpForCrossover(MAP.w0+j*MAP.dw,P,{TL,tau}));
+const step=()=>{ if(tok!==mapTok) return; const t0=performance.now();
+while(row<nw && performance.now()-t0<30){ for(let i=0;i<nk;i++){ const kh=MAP.k0+i*MAP.dk; const r=probe(P,{Kp:kps[row],Kph:Math.pow(10,kh/20),TL,tau,ffTheta:0},lx); r.att = r.mode>0.75*(w180||3); mapData.cells[row*nk+i]=r; } row++; }
+drawMap(); if(row<nw) setTimeout(step,0); else { let st=0; mapData.cells.forEach(c=>{ if(c&&!c.unstable) st++; }); $('mapNote').innerHTML=`Stable area: <b>${(100*st/mapData.cells.length).toFixed(0)}%</b> of the gain plane. Click anywhere to fly with those pilot gains.`; } };
+step();
+}
+function mapXY(W,H){ const L=46,R=10,T=10,B=28; return {L,R,T,B, X:k=>L+(W-L-R)*(k-MAP.k0)/(MAP.k1-MAP.k0), Y:w=>T+(H-T-B)*(1-(w-MAP.w0)/(MAP.w1-MAP.w0))}; }
+function drawMap(){
+const c=$('map'), {x,W,H}=prep(c); const g=mapXY(W,H); x.fillStyle='#0C1B30'; x.fillRect(g.L,g.T,W-g.L-g.R,H-g.T-g.B); if(!mapData) return;
+const cw=(W-g.L-g.R)/mapData.nk, chh=(H-g.T-g.B)/mapData.nw;
+for(let j=0;j<mapData.nw;j++) for(let i=0;i<mapData.nk;i++){ const r=mapData.cells[j*mapData.nk+i]; if(!r) continue; let col;
+if(r.unstable) col= r.att? 'rgba(229,83,61,0.85)':'rgba(242,179,61,0.80)'; else { const m=Math.max(0,Math.min(1,r.growth)); col=`rgba(76,195,138,${(0.85-0.6*Math.sqrt(m)).toFixed(2)})`; }
+x.fillStyle=col; x.fillRect(g.L+i*cw, g.T+(mapData.nw-1-j)*chh, cw+0.6, chh+0.6); }
+[-30,-20,-10,0].forEach(k=>{ txt(x,k+'',g.X(k),H-12,COL.muted,undefined,'center'); }); txt(x,'path gain K_ph (dB re 1 °/ft)',W-g.R,H-1,COL.muted,undefined,'right');
+for(let w=2;w<=6;w++) txt(x,w+'',g.L-5,g.Y(w)+4,COL.muted,undefined,'right'); x.save(); x.translate(11,g.T+(H-g.T-g.B)/2); x.rotate(-Math.PI/2); txt(x,'attitude crossover ω_c (rad/s)',0,0,COL.muted,undefined,'center'); x.restore();
+// current point & tightening vector
+const p0=[g.X(S.khdb),g.Y(S.wc)]; let p1=null;
+if(S.tighten){ const kp2=S.Kp*Math.pow(10,S.tAtt/20); let wc2=S.wc; for(let w=1;w<9;w+=0.01){ if(kpForCrossover(w,S.P,{TL:S.TL,tau:S.tau})>=kp2){ wc2=w; break; } } p1=[g.X(Math.min(MAP.k1,S.khdb+S.tPath)),g.Y(Math.min(MAP.w1,wc2))];
+x.strokeStyle='#FFFFFF'; x.lineWidth=1.5; x.setLineDash([4,3]); x.beginPath(); x.moveTo(p0[0],p0[1]); x.lineTo(p1[0],p1[1]); x.stroke(); x.setLineDash([]); x.fillStyle='#FFFFFF'; x.beginPath(); x.arc(p1[0],p1[1],3,0,7); x.fill(); txt(x,'tightened',p1[0]+5,p1[1]-5,'#FFFFFF','10px system-ui,sans-serif'); }
+x.strokeStyle='#FFFFFF'; x.lineWidth=2; x.beginPath(); x.arc(p0[0],p0[1],6,0,7); x.stroke(); x.beginPath(); x.moveTo(p0[0]-10,p0[1]); x.lineTo(p0[0]+10,p0[1]); x.moveTo(p0[0],p0[1]-10); x.lineTo(p0[0],p0[1]+10); x.stroke();
+}
+// ---------- wiring ----------
+function bindRange(id, key, fn){ $(id).addEventListener('input',e=>{ S[key]=parseFloat(e.target.value); if(fn) fn(); else { updateLabels(); if(!S.running) resetSim(); } }); }
+function syncControls(){ $('wc').value=S.wc; $('kh').value=S.khdb; $('gust').value=S.gust; $('rem').value=S.rem; $('tight').checked=S.tighten; $('tp').value=S.tPath; $('rl').value=isFinite(S.RL)?String(S.RL):'inf'; $('task').value=S.task; $('h0').value=S.h0off; $('lx').value=S.lx; $('tauCmd').value=S.tauCmd; }
+function init(){
+const sel=$('cfg'); PRESETS.forEach(p=>{ const o=document.createElement('option'); o.value=p.id; o.textContent=p.name; sel.appendChild(o); });
+sel.addEventListener('change',e=>{ applyPreset(e.target.value); });
+$('tauCmd').addEventListener('input',e=>{ S.tauCmd=parseFloat(e.target.value); refreshDerived(); });
+$('lx').addEventListener('input',e=>{ S.lx=parseFloat(e.target.value); updateLabels(); drawCIR(); scheduleMap(); if(!S.running) resetSim(); });
+$('wc').addEventListener('input',e=>{ S.wc=parseFloat(e.target.value); S.Kp=kpForCrossover(S.wc,S.P,{TL:S.TL,tau:S.tau}); updateLabels(); drawBode(); drawMap(); if(!S.running) resetSim(); });
+$('kh').addEventListener('input',e=>{ S.khdb=parseFloat(e.target.value); updateLabels(); drawMap(); if(!S.running) resetSim(); });
+bindRange('gust','gust'); bindRange('rem','rem'); bindRange('h0','h0off');
+$('tp').addEventListener('input',e=>{ S.tPath=parseFloat(e.target.value); S.tAtt=Math.round(S.tPath/3); updateLabels(); drawMap(); if(!S.running) resetSim(); });
+$('tight').addEventListener('change',e=>{ S.tighten=e.target.checked; drawMap(); if(!S.running) resetSim(); });
+$('rl').addEventListener('change',e=>{ S.RL= e.target.value==='inf'?Infinity:parseFloat(e.target.value); if(!S.running) resetSim(); });
+$('task').addEventListener('change',e=>{ S.task=e.target.value; resetSim(); });
+$('speed').addEventListener('change',e=>{ S.speed=parseFloat(e.target.value); });
+$('pitchx').addEventListener('change',e=>{ S.pitchX=parseFloat(e.target.value); drawScene(); });
+$('run').addEventListener('click',()=>{ if(S.done||(sim&&sim.done)) resetSim(); S.running=!S.running; $('run').textContent=S.running?'❚❚ Pause':'▶ Run'; if(S.running) lastFrame=0; });
+$('reset').addEventListener('click',()=>{ resetSim(); });
+$('pin').addEventListener('click',()=>{ if(!rec||!rec.t.length) return; const pr=PRESETS.find(p=>p.id===S.presetId); pinned=JSON.parse(JSON.stringify(rec)); pinned.label=`${pr.short}, ω_c ${S.wc.toFixed(1)}, K_ph ${S.khdb.toFixed(0)} dB, l_x ${S.lx.toFixed(0)} ft`; drawStrips(); drawScene(); });
+$('unpin').addEventListener('click',()=>{ pinned=null; drawStrips(); drawScene(); });
+$('map').addEventListener('click',e=>{ const r=e.target.getBoundingClientRect(); const g=mapXY(r.width,r.height); const kx=MAP.k0+(e.clientX-r.left-g.L)/(r.width-g.L-g.R)*(MAP.k1-MAP.k0); const wy=MAP.w0+(1-(e.clientY-r.top-g.T)/(r.height-g.T-g.B))*(MAP.w1-MAP.w0);
+S.khdb=Math.max(-30,Math.min(6,Math.round(kx*2)/2)); S.wc=Math.max(1.5,Math.min(6,Math.round(wy*20)/20)); S.Kp=kpForCrossover(S.wc,S.P,{TL:S.TL,tau:S.tau}); syncControls(); updateLabels(); drawBode(); drawMap(); resetSim(); });
+document.querySelectorAll('[data-scn]').forEach(b=>b.addEventListener('click',()=>scenario(b.getAttribute('data-scn'))));
+window.addEventListener('resize',()=>{ drawScene(); drawStrips(); drawBode(); drawCIR(); drawCH(); drawMap(); });
+scenario('ff5', true); requestAnimationFrame(loop);
+}
+const SCN={
+ff5:{p:'ALT',wc:3.3,kh:-13,tighten:true,tp:6,RL:Infinity,gust:1,rem:0.3,task:'flare',h0:0, note:'<b>FF5 replay.</b> ALT flight-control timing (τ<sub>e</sub> ≈ 0.26 s), pilot aft of the CIR. The pilot flies a reasonable flare, then tightens path and attitude gains as the runway nears — exactly when precise sink-rate control matters. Watch the stability-map cursor slide out of the stable island and the path mode (≈1.5–2 rad/s) and attitude mode couple into a PIO.'},
+yf12:{p:'YF12',wc:3.3,kh:-13,tighten:true,tp:6,RL:Infinity,gust:1,rem:0.3,task:'flare',h0:0, note:'<b>Same pilot, “good” airplane.</b> Identical pilot behavior and tightening, but YF-12-like attitude timing (τ<sub>e</sub> ≈ 0.09 s) and the pilot ahead of the CIR. The stable region is far larger; tightening stays inside it and the flare stays smooth. This is the report’s key comparison.'},
+c3:{p:'C3',wc:3.3,kh:-13,tighten:true,tp:6,RL:Infinity,gust:1,rem:0.3,task:'flare',h0:0, note:'<b>Fix the timing only (Config 3: mods a+b+c).</b> Attitude-mode instability is pushed out (ω<sub>u</sub> 2.3 → 5.75 rad/s), so the red attitude region shrinks. But the pilot is still aft of the CIR: the path-gain ceiling barely moves, and aggressive flaring still excites a path-mode oscillation.'},
+both:{p:'C3',lx:100,wc:3.3,kh:-13,tighten:true,tp:6,RL:Infinity,gust:1,rem:0.3,task:'flare',h0:0, note:'<b>Fix both root causes.</b> Config 3 timing plus a pilot station ahead of the CIR (a hypothetical, as in the report’s “pilot moved forward” simulator case). Both the attitude and path limits open up and tightening is harmless.'},
+rate:{p:'C2',wc:3.3,kh:-14,tighten:false,tp:6,RL:20,gust:0,rem:0,task:'step',h0:0, note:'<b>The rate-limit cliff.</b> Config 2 is the most responsive design, but here elevon rate is capped at 20 °/s and the pilot makes a brisk 10-ft altitude correction. Surface-rate saturation adds describing-function lag, the DFCS loses authority and the loop departs. Switch the limit to “None” or 40 °/s and rerun: the same correction is benign. The report found piloted ratings “strongly sensitive” to 20–26 °/s limits.'}
+};
+function scenario(k, quiet){ const s=SCN[k]; applyPreset(s.p); if(s.lx) S.lx=s.lx; S.wc=s.wc; S.khdb=s.kh; S.tighten=s.tighten; S.tPath=s.tp; S.tAtt=Math.round(s.tp/3); S.RL=s.RL; S.gust=s.gust; S.rem=s.rem; S.task=s.task; S.h0off=s.h0; pinned=null;
+syncControls(); refreshDerived(); $('scnNote').innerHTML=s.note; document.querySelectorAll('[data-scn]').forEach(b=>b.classList.toggle('active',b.getAttribute('data-scn')===k)); resetSim(); if(!quiet){ S.running=true; $('run').textContent='❚❚ Pause'; lastFrame=0; } }
+window.addEventListener('DOMContentLoaded',init);
+})();
+</script>
+</body>
+</html>
